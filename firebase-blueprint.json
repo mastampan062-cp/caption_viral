@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "caption": {
+      "title": "Caption",
+      "description": "AI-generated marketing caption for digital invitations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "tone": { "type": "string" },
+        "platform": { "type": "string" },
+        "captionText": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "headline": { "type": "string" },
+        "ctaText": { "type": "string" },
+        "variation": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "eventType", "tone", "platform", "captionText", "createdAt"]
+    },
+    "user": {
+      "title": "User",
+      "description": "User custom branding and business profile information",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "promoText": { "type": "string" },
+        "promoLink": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "businessName", "whatsappNumber", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "captions/{captionId}": {
+      "schema": "caption",
+      "description": "Database of generated viral captions"
+    },
+    "users/{userId}": {
+      "schema": "user",
+      "description": "Database of user custom branding and links"
+    }
+  }
+}

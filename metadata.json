@@ -1,0 +1,6 @@
+{
+  "name": "Caption Viral",
+  "description": "Generator Caption Viral Undangan Digital bertenaga AI untuk promosi Instagram, TikTok, Facebook, dan WhatsApp broadcast",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

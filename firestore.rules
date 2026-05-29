@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Pillar 1: Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string 
+        && id.size() <= 128 
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity Validations
+
+    // Check strict caption integrity
+    function isValidCaption(data) {
+      return data.keys().hasAll(['id', 'userId', 'eventType', 'tone', 'platform', 'captionText', 'hashtags', 'headline', 'ctaText', 'variation', 'createdAt'])
+        && data.keys().size() == 11
+        && data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == request.auth.uid
+        && data.eventType is string && data.eventType.size() <= 100
+        && data.tone is string && data.tone.size() <= 100
+        && data.platform is string && data.platform.size() <= 100
+        && data.captionText is string && data.captionText.size() <= 10000
+        && data.hashtags is list && data.hashtags.size() <= 50
+        && data.headline is string && data.headline.size() <= 2000
+        && data.ctaText is string && data.ctaText.size() <= 2000
+        && data.variation is string && data.variation.size() <= 100
+        && data.createdAt == request.time;
+    }
+
+    // Check user branding/profile integrity
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'businessName', 'whatsappNumber', 'promoText', 'promoLink', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 7
+        && data.userId is string && data.userId == request.auth.uid
+        && data.businessName is string && data.businessName.size() <= 300
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 30
+        && data.promoText is string && data.promoText.size() <= 1000
+        && data.promoLink is string && data.promoLink.size() <= 1000;
+    }
+
+    // Collections Rules
+
+    // Captions collection
+    match /captions/{captionId} {
+      allow get: if isOwner(existing().userId) && isValidId(captionId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && isValidId(captionId) 
+        && captionId == incoming().id
+        && isValidCaption(incoming());
+        
+      allow delete: if isOwner(existing().userId) && isValidId(captionId);
+    }
+
+    // Users branding profile collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      
+      allow create: if isSignedIn()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+        
+      allow update: if isSignedIn()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == existing().createdAt  // Immutable field protection
+        && incoming().updatedAt == request.time          // Verified server timestamp
+        // Only accept updates to business parameters
+        && incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'whatsappNumber', 'promoText', 'promoLink', 'updatedAt']);
+        
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}
