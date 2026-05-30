@@ -29,6 +29,7 @@ export default function CaptionGenerator({ userId, branding, onCaptionSaved }: C
     hashtags: string[];
     ctaText: string;
     variations: { type: string; text: string }[];
+    thumbnailTitle?: string;
   } | null>(null);
 
   const [activeTab, setActiveTab] = useState<"main" | "soft" | "hard" | "story" | "wa">("main");
@@ -36,7 +37,7 @@ export default function CaptionGenerator({ userId, branding, onCaptionSaved }: C
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   const eventTypes = [
-    "Pernikahan", "Khitanan", "Ulang Tahun", "Aqiqah", "Syukuran", "Seminar & Bisnis", "Wisuda", "Launching Produk"
+    "Pernikahan", "Pernikahan Adat", "Khitanan", "Ulang Tahun", "Aqiqah", "Syukuran", "Seminar & Bisnis", "Wisuda", "Launching Produk"
   ];
 
   const tones = [
@@ -379,6 +380,30 @@ export default function CaptionGenerator({ userId, branding, onCaptionSaved }: C
             <div className="flex-1 bg-zinc-900 border border-zinc-850 rounded-xl p-5 sm:p-6 mb-6 font-sans text-sm text-zinc-200 select-all leading-relaxed whitespace-pre-wrap max-h-[380px] overflow-y-auto">
               {activeTab === "main" ? (
                 <div>
+                  {result.thumbnailTitle && (
+                    <div className="mb-5 p-3.5 bg-gradient-to-r from-amber-500/10 to-amber-600/5 border border-amber-500/20 rounded-xl flex items-start gap-3 relative group">
+                      <div className="flex-1">
+                        <div className="text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1 flex items-center gap-1.5">
+                          <span>🎬 Judul Thumbnail / Hook Video (TikTok/Reels)</span>
+                        </div>
+                        <div className="text-zinc-100 font-extrabold text-sm tracking-wide">
+                          "{result.thumbnailTitle}"
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => copyToClipboard(result.thumbnailTitle || "", "thumbnail")}
+                        className="p-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-lg transition-all text-xs flex items-center gap-1 cursor-pointer shrink-0"
+                        title="Salin judul thumbnail"
+                      >
+                        {copiedText === "thumbnail" ? (
+                          <Check className="w-3.5 h-3.5 text-green-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        <span className="text-[10px]">{copiedText === "thumbnail" ? "Disalin!" : "Salin"}</span>
+                      </button>
+                    </div>
+                  )}
                   <div className="text-amber-400 font-bold text-base mb-4 border-l-2 border-amber-500 pl-3">
                     {result.headline}
                   </div>

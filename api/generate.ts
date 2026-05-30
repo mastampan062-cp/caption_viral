@@ -40,8 +40,29 @@ function generateFallbackCaption(
   let mainBody = "";
   let hLine = "";
   let cta = `👉 Tetapkan jadwal & buat sekarang! ${wa}. ${pLink}`;
+  let tTitle = "";
 
-  if (tone === "Elegant") {
+  const isTikTok = platform === "TikTok";
+
+  // Thumbnail Title generator
+  if (eventType.includes("Adat")) {
+    tTitle = "RAHASIA PERNIKAHAN ADAT MEWAH TAPI HEMAT! 👑🇮🇩";
+  } else if (isTikTok) {
+    tTitle = "STOP SEBAR UNDANGAN KERTAS! COBA INI DEH ⚡";
+  } else {
+    tTitle = "CARA BIKIN UNDANGAN WEBSITE ESTETIK 10 MENIT! ✨";
+  }
+
+  if (eventType.includes("Adat")) {
+    hLine = `👑 Khidmatnya Tradisi, Anggunnya Undangan Digital Adat Nusantara 🇮🇩`;
+    mainBody = `Sambut hari agung penyatuan dua keluarga dalam untaian adat leluhur yang luhur. ${biz} menghadirkan undangan website khusus adat (Jawa, Sunda, Minang, Batak, Melayu, dll) dengan detail ornamen budaya yang estetik & premium.\n\n` +
+      `Kenapa memilih Undangan Adat Digital kami?\n` +
+      `✨ Desain Ornamen Etnik Modern\n` +
+      `🎵 Musik Pengiring Gamelan/Kecapi/Instrumen Adat Syahdu\n` +
+      `💌 Fitur RSVP, Peta Navigasi Lokasi, & Doa Restu\n` +
+      `📸 Galeri Dokumentasi Foto Prewedding Adat Indah\n\n` +
+      `Mari lestarikan keagungan budaya nusantara di era digital secara praktis dan ramah lingkungan. ${pText}`;
+  } else if (tone === "Elegant") {
     hLine = `✨ Sentuhan Kemewahan untuk Hari Istimewa Anda ✨`;
     mainBody = `Sambut hari bahagia dengan keanggunan yang abadi. ${biz} menghadirkan undangan website berkelas premium yang dirancang eksklusif untuk Anda.\n\n` +
       `Kenapa memilih kami?\n` +
@@ -79,14 +100,28 @@ function generateFallbackCaption(
       `Yuk, bikin pernikahanmu makin hits tanpa ribet! ${pText}`;
   }
 
+  // Jika platform TikTok, kita modifikasi agar caption-nya pendek, dinamis, powerful
+  if (isTikTok) {
+    hLine = eventType.includes("Adat") 
+      ? `👑 NIKAH PAKE ADAT TAPI DIGITAL? EMANG BISA? 🤨`
+      : `🔥 POIN UTAMA: GAUSAH BELI UNDANGAN KERTAS LAGI! 🛑`;
+    mainBody = `Masih zaman anter undangan satu-satu sampe ke luar kota? Boros bensin, kertas dibuang gitu aja! 💸\n\n` +
+      `Mending pake Undangan Website dari ${biz}! 😎 Desain estetik, bisa kirim ke ribuan tamu instan sekali klik, plus ada peta lokasi biar tamu gak nyasar. Hemat budget nikah sampai 80%!\n\n` +
+      `${pText}`;
+    cta = `⚡ Amankan slot promo di bio! ${wa}`;
+  }
+
   if (customNote) {
     mainBody += `\n\n💡 Catatan Khusus: ${customNote}`;
   }
 
   return {
+    thumbnailTitle: tTitle,
     headline: hLine,
     captionText: mainBody,
-    hashtags: ["#undandigital", "#undanganpernikahan", "#undanganwebsite", "#undanganviral", "#weddinginvitation", "#nikahpraktis", "#templateselling"],
+    hashtags: isTikTok 
+      ? ["#undandigital", "#undanganwedding", "#fyp", "#trending", "#viralinvitation", "#nikah2026"]
+      : ["#undandigital", "#undanganpernikahan", "#undanganwebsite", "#undanganviral", "#weddinginvitation", "#nikahpraktis", "#templateselling"],
     ctaText: cta,
     variations: [
       {
@@ -131,9 +166,12 @@ export default async function handler(req: any, res: any) {
     }
 
     const systemInstruction = 
-      "Anda adalah seorang Copywriter dan Ahli Pemasaran Senior khusus bisnis Undangan Digital (Wedding Invitation, Undangan Pernikahan, Web Undangan, Video Undangan). " +
-      "Tugas Anda adalah membuat headline, caption utama yang viral dan menarik perhatian (dalam Bahasa Indonesia), hashtags viral, call to action (CTA), dan 4 variasi caption kreatif lainnya (Soft Selling, Hard Selling, Story, WhatsApp Broadcast). " +
-      "Semua teks harus disajikan secara profesional, estetis, dan kaya akan emoji yang relevan.";
+      "Anda adalah seorang Copywriter dan Ahli Pemasaran Senior khusus bisnis Undangan Digital (Wedding Invitation, Pernikahan Adat, Web Undangan, Video Undangan).\n" +
+      "Tugas Anda adalah memformulasikan headline, caption utama yang viral (dalam Bahasa Indonesia), hashtags viral, call to action (CTA), judul thumbnail/visual hook video, serta 4 variasi caption kreatif lainnya.\n\n" +
+      "PANDUAN KHUSUS UTAMA:\n" +
+      "1. Untuk Pernikahan Adat: Buat narasi adat pernikahan tradisional yang luhur, anggun, khidmat namun dikemas secara modern & digital.\n" +
+      "2. Untuk Platform TikTok: Buat caption utama yang pendek, padat, berenergi tinggi, sangat powerful (scroll-stopper), fokus pada rasa penasaran di 3 detik pertama.\n" +
+      "3. Thumbnail Title (Judul Thumbnail): Berikan satu baris teks hook visual / judul thumbnail yang sangat menarik perhatian (3-6 kata, dominan huruf kapital, memancing rasa ingin tahu, e.g. RAHASIA NIKAH HEMAT, STOP SEBAR UNDANGAN FISIK!).";
 
     let userPrompt = `Buatlah caption promosi undangan digital dengan detail berikut:
 - Jenis Acara Undangan: ${eventType}
@@ -176,6 +214,10 @@ export default async function handler(req: any, res: any) {
         responseSchema: {
           type: Type.OBJECT,
           properties: {
+            thumbnailTitle: {
+              type: Type.STRING,
+              description: "Judul thumbnail video / visual hook teks singkat (3-6 kata) berenergi tinggi yang ditulis dengan kombinasi huruf kapital dan emoji menarik."
+            },
             headline: { 
               type: Type.STRING, 
               description: "Headline promosi yang menarik, berani, mendesak, atau menyentuh emosi" 
@@ -212,7 +254,7 @@ export default async function handler(req: any, res: any) {
               description: "Daftar 4 versi variasi alternatif untuk taktik konten yang berbeda"
             }
           },
-          required: ["headline", "captionText", "hashtags", "ctaText", "variations"]
+          required: ["headline", "captionText", "hashtags", "ctaText", "variations", "thumbnailTitle"]
         }
       }
     });

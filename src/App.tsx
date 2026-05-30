@@ -134,8 +134,9 @@ export default function App() {
   const handleLogin = async () => {
     try {
       await loginWithGoogle();
-    } catch (err) {
-      alert("Autentikasi gagal. Silakan coba lagi.");
+    } catch (err: any) {
+      const errMsg = err?.message || String(err);
+      alert(`Autentikasi gagal.\n\nDetail Error: ${errMsg}\n\nPenyebab umum:\n1. Domain website belum didaftarkan di Firebase Console (Authorized Domains).\n2. Metode Google Sign-In belum diaktifkan di Firebase Console > Authentication > Sign-in method.`);
     }
   };
 
